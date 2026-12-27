@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="id">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous">
+        <link rel="stylesheet" href="{{ url_for('static', filename='custom.css') }}">
+        <title>Deteksi Dini Risiko Dropout</title>
+    </head>
+    <body>
+        <nav class="navbar md:navbar-expand app-navbar bg-accent fg-white shadow-sm">
+            <div class="container">
+                <a class="app-brand" href="{{ url_for('index') }}">
+                    <span class="app-brand-icon" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+                            <path d="M6 12v5c0 2 3 3 6 3s6-1 6-3v-5"/>
+                        </svg>
+                    </span>
+                    <span>Sistem Deteksi Dini Dropout</span>
+                </a>
+                <button class="btn-icon navbar-toggler fg-white" type="button" data-bs-toggle="drawer" data-bs-target="#navbarDrawer" aria-controls="navbarDrawer" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon" aria-hidden="true"></span>
+                </button>
+                <dialog class="drawer drawer-end bg-accent fg-white" id="navbarDrawer" aria-labelledby="navbarDrawerLabel">
+                    <div class="drawer-header">
+                        <h5 class="drawer-title fg-white" id="navbarDrawerLabel">Menu</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Close"></button>
+                    </div>
+                    <div class="drawer-body">
+                        <ul class="app-nav-links">
+                            <li><a class="nav-link {% if request.endpoint == 'index' %}active{% endif %}" href="{{ url_for('index') }}">Analisis</a></li>
+                            <li><a class="nav-link {% if request.endpoint == 'batch_page' %}active{% endif %}" href="{{ url_for('batch_page') }}">Analisis Massal</a></li>
+                            <li><a class="nav-link {% if request.endpoint == 'rules_page' %}active{% endif %}" href="{{ url_for('rules_page') }}">Rules</a></li>
+                        </ul>
+                    </div>
+                </dialog>
+            </div>
+        </nav>
+
+        <main class="container py-4">
+            {% block content %}{% endblock %}
+        </main>
+
+        <footer class="app-footer">
+            <div class="container">
+                Sistem Pakar Deteksi Dini Risiko Dropout Mahasiswa &middot; Rule-Based &amp; Certainty Factor
+            </div>
+        </footer>
+
+        <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+" crossorigin="anonymous"></script>
+    </body>
+</html>

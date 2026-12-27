@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">Prediksi dan Evaluasi Dataset</h1>
+  <p class="page-subtitle">Unggah dataset CSV (maks. 500 baris) untuk memproses prediksi massal dan menghitung metrik evaluasi terhadap label asli</p>
+</div>
+
+<section class="app-card mb-4">
+  <div class="d-flex justify-content-between align-items-center gap-2 flex-wrap mb-3 pb-2" style="border-bottom: 1px solid var(--app-border);">
+    <span class="section-label mb-0 pb-0" style="border-bottom: none;">Unggah Dataset</span>
+    <a href="{{ url_for('batch_template') }}" class="btn btn-sm btn-outline theme-primary d-inline-flex align-items-center gap-1">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" width="14" height="14" fill="currentColor" aria-hidden="true" style="flex-shrink: 0;"><path d="M352 96C352 78.3 337.7 64 320 64C302.3 64 288 78.3 288 96L288 306.7L246.6 265.3C234.1 252.8 213.8 252.8 201.3 265.3C188.8 277.8 188.8 298.1 201.3 310.6L297.3 406.6C309.8 419.1 330.1 419.1 342.6 406.6L438.6 310.6C451.1 298.1 451.1 277.8 438.6 265.3C426.1 252.8 405.8 252.8 393.3 265.3L352 306.7L352 96zM160 384C124.7 384 96 412.7 96 448L96 480C96 515.3 124.7 544 160 544L480 544C515.3 544 544 515.3 544 480L544 448C544 412.7 515.3 384 480 384L433.1 384L376.5 440.6C345.3 471.8 294.6 471.8 263.4 440.6L206.9 384L160 384zM464 440C477.3 440 488 450.7 488 464C488 477.3 477.3 488 464 488C450.7 488 440 477.3 440 464C440 450.7 450.7 440 464 440z"/></svg>
+      <span>Unduh Template CSV</span>
+    </a>
+  </div>
+  <form method="POST" enctype="multipart/form-data" class="upload-row">
+    <input type="file" name="csv_file" accept=".csv" class="form-control" required>
+    <button type="submit" class="btn btn-solid theme-accent btn-submit">Prediksi &amp; Evaluasi</button>
+  </form>
+  <div class="form-text mt-2">
+    Mendukung pemisah koma (<code>,</code>) atau titik koma (<code>;</code>)
+  </div>
+  {% if error_msg %}
+    <div class="alert theme-danger mt-3 mb-0" role="alert">{{ error_msg }}</div>
+  {% endif %}
+</section>
+
+{% if summary %}
+  {% if summary.filename %}
+    <h2 class="h6 fw-bold mb-3">Hasil Evaluasi: <span class="cond-chip">{{ summary.filename }}</span></h2>
+  {% endif %}
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-label">Total Data</div>
+      <div class="kpi-value">{{ summary.total_rows }}</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Risiko Tinggi</div>
+      <div class="kpi-value" style="color: var(--risk-high);">{{ summary.high_risk }}</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Risiko Sedang</div>
+      <div class="kpi-value" style="color: var(--risk-medium);">{{ summary.medium_risk }}</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Risiko Rendah</div>
+      <div class="kpi-value" style="color: var(--risk-low);">{{ summary.low_risk }}</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Perlu Review</div>
+      <div class="kpi-value" style="color: var(--risk-review);">{{ summary.needs_review }}</div>
+    </div>
+  </div>
+
+  {% if summary.has_metrics %}
+    <section class="app-card mb-4">
+      <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
+        <h2 class="h6 fw-bold mb-0">Metrik Evaluasi vs Label Asli</h2>
+        <a href="{{ url_for('batch_download') }}" class="btn btn-sm btn-outline theme-primary d-inline-flex align-items-center gap-1">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" width="16" height="16" fill="currentColor" aria-hidden="true" style="flex-shrink: 0;"><!--!Font Awesome Free v7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M352 96C352 78.3 337.7 64 320 64C302.3 64 288 78.3 288 96L288 306.7L246.6 265.3C234.1 252.8 213.8 252.8 201.3 265.3C188.8 277.8 188.8 298.1 201.3 310.6L297.3 406.6C309.8 419.1 330.1 419.1 342.6 406.6L438.6 310.6C451.1 298.1 451.1 277.8 438.6 265.3C426.1 252.8 405.8 252.8 393.3 265.3L352 306.7L352 96zM160 384C124.7 384 96 412.7 96 448L96 480C96 515.3 124.7 544 160 544L480 544C515.3 544 544 515.3 544 480L544 448C544 412.7 515.3 384 480 384L433.1 384L376.5 440.6C345.3 471.8 294.6 471.8 263.4 440.6L206.9 384L160 384zM464 440C477.3 440 488 450.7 488 464C488 477.3 477.3 488 464 488C450.7 488 440 477.3 440 464C440 450.7 450.7 440 464 440z"/></svg>
+          <span>Unduh Hasil Prediksi</span>
+        </a>
+      </div>
+
+      <div class="metrics-grid">
+        <div class="metric-trio">
+          <div class="metric-box">
+            <div class="metric-box-label">Precision</div>
+            <div class="metric-box-value">{{ summary.precision }}</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-box-label">Recall</div>
+            <div class="metric-box-value">{{ summary.recall }}</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-box-label">F1-Score</div>
+            <div class="metric-box-value">{{ summary.f1 }}</div>
+          </div>
+        </div>
+
+        <div>
+          <table class="cm-table">
+            <thead>
+              <tr>
+                <th></th>
+                <th>Pred: Aman</th>
+                <th>Pred: Dropout</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th>Aktual: Aman</th>
+                <td class="cm-good">TN: {{ summary.cm[0][0] }}</td>
+                <td class="cm-warn">FP: {{ summary.cm[0][1] }}</td>
+              </tr>
+              <tr>
+                <th>Aktual: Dropout</th>
+                <td class="cm-warn">FN: {{ summary.cm[1][0] }}</td>
+                <td class="cm-good">TP: {{ summary.cm[1][1] }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  {% else %}
+    <div class="mb-3">
+      <a href="{{ url_for('batch_download') }}" class="btn btn-sm btn-outline theme-primary d-inline-flex align-items-center gap-1">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" width="16" height="16" fill="currentColor" aria-hidden="true" style="flex-shrink: 0;"><path d="M352 96C352 78.3 337.7 64 320 64C302.3 64 288 78.3 288 96L288 306.7L246.6 265.3C234.1 252.8 213.8 252.8 201.3 265.3C188.8 277.8 188.8 298.1 201.3 310.6L297.3 406.6C309.8 419.1 330.1 419.1 342.6 406.6L438.6 310.6C451.1 298.1 451.1 277.8 438.6 265.3C426.1 252.8 405.8 252.8 393.3 265.3L352 306.7L352 96zM160 384C124.7 384 96 412.7 96 448L96 480C96 515.3 124.7 544 160 544L480 544C515.3 544 544 515.3 544 480L544 448C544 412.7 515.3 384 480 384L433.1 384L376.5 440.6C345.3 471.8 294.6 471.8 263.4 440.6L206.9 384L160 384zM464 440C477.3 440 488 450.7 488 464C488 477.3 477.3 488 464 488C450.7 488 440 477.3 440 464C440 450.7 450.7 440 464 440z"/></svg>
+        <span>Unduh Hasil Prediksi</span>
+      </a>
+    </div>
+  {% endif %}
+
+  <section class="app-card p-0" style="overflow: hidden;">
+    <div class="p-3 px-4 d-flex justify-content-between align-items-center gap-2 flex-wrap" style="border-bottom: 1px solid var(--app-border);">
+      <h2 class="h6 fw-bold mb-0">Pratinjau 15 Baris Pertama</h2>
+      {% if summary.filename %}
+        <span class="cond-chip mb-0">{{ summary.filename }}</span>
+      {% endif %}
+    </div>
+    <div class="table-responsive">
+      <table class="app-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Label Risiko</th>
+            <th>Skor Certainty Factor</th>
+            <th>Prediksi Dropout</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in preview_rows %}
+            {% set r_mod = 'high' if row.risk_label == 'High Risk' else ('medium' if row.risk_label == 'Medium Risk' else ('review' if row.risk_label == 'Needs Review' else 'low')) %}
+            <tr>
+              <td class="fg-2">{{ loop.index }}</td>
+              <td>
+                <span class="risk-pill risk-{{ r_mod }}" style="padding: 0.2rem 0.65rem; font-size: 0.78rem;">
+                  <span class="risk-pill-dot"></span>
+                  {{ row.risk_label }}
+                </span>
+              </td>
+              <td><span class="cond-chip">{{ row.cf_score }}</span></td>
+              <td>
+                {% if row.pred_dropout == 1 %}
+                  <strong style="color: var(--risk-high);">Ya (1)</strong>
+                {% else %}
+                  <span class="fg-2">Tidak (0)</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+{% endif %}
+{% endblock %}

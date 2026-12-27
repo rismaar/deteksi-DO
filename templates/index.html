@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">Konsultasi Risiko Dropout</h1>
+  <p class="page-subtitle">Masukkan data akademik semester 1 dan kondisi finansial mahasiswa untuk deteksi dini menggunakan Certainty Factor.</p>
+</div>
+
+<div class="layout-split">
+  <section class="app-card">
+    <form method="POST">
+      <div class="section-label">Data Akademik (Semester 1)</div>
+      <div class="form-grid-2 mb-3">
+        <div>
+          <label class="form-label" for="sks_enrolled_sem1">SKS Diambil</label>
+          <input id="sks_enrolled_sem1" type="number" step="1" min="0" name="sks_enrolled_sem1" class="form-control" value="{{ form_values.sks_enrolled_sem1 }}" required>
+        </div>
+        <div>
+          <label class="form-label" for="sks_approved_sem1">SKS Lulus</label>
+          <input id="sks_approved_sem1" type="number" step="1" min="0" name="sks_approved_sem1" class="form-control" value="{{ form_values.sks_approved_sem1 }}" required>
+        </div>
+      </div>
+
+      <div class="form-grid-2 mb-3">
+        <div>
+          <label class="form-label" for="evaluations_sem1">Jumlah Evaluasi / Ujian</label>
+          <input id="evaluations_sem1" type="number" step="1" min="0" name="evaluations_sem1" class="form-control" value="{{ form_values.evaluations_sem1 }}" required>
+          <div class="form-text">Total ujian yang diikuti di sem. 1 (isi 0 jika tidak ikut sama sekali).</div>
+        </div>
+        <div>
+          <label class="form-label" for="gpa_sem1">IPK Semester 1 (0.00–4.00)</label>
+          <input id="gpa_sem1" type="number" step="0.01" min="0" max="4" name="gpa_sem1" class="form-control" value="{{ form_values.gpa_sem1 }}" required>
+        </div>
+      </div>
+
+      <div class="section-label mt-4">Profil &amp; Kondisi Keuangan</div>
+      <div class="form-grid-age-cf mb-3">
+        <div>
+          <label class="form-label" for="age_at_enrollment">Usia Saat Masuk</label>
+          <input id="age_at_enrollment" type="number" min="15" max="70" name="age_at_enrollment" class="form-control" value="{{ form_values.age_at_enrollment }}" required>
+        </div>
+        <div>
+          <label class="form-label" for="cf_evidence">Tingkat Keakuratan Data</label>
+          {% set cf_val = form_values.cf_evidence|float %}
+          <select id="cf_evidence" name="cf_evidence" class="form-control">
+            <option value="1.0" {% if cf_val >= 0.95 %}selected{% endif %}>Sangat Valid</option>
+            <option value="0.9" {% if 0.85 <= cf_val < 0.95 %}selected{% endif %}>Valid</option>
+            <option value="0.7" {% if 0.6 <= cf_val < 0.85 %}selected{% endif %}>Cukup Valid</option>
+            <option value="0.5" {% if cf_val < 0.6 %}selected{% endif %}>Kurang Valid</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label" for="tuition_up_to_date">Pembayaran UKT Lancar?</label>
+        <select id="tuition_up_to_date" name="tuition_up_to_date" class="form-control">
+          <option value="1" {% if form_values.tuition_up_to_date|string == '1' %}selected{% endif %}>Ya (Lancar)</option>
+          <option value="0" {% if form_values.tuition_up_to_date|string == '0' %}selected{% endif %}>Tidak (Menunggak)</option>
+        </select>
+      </div>
+
+      <div class="form-grid-2 mb-4">
+        <div>
+          <label class="form-label" for="debtor">Status Debitur?</label>
+          <select id="debtor" name="debtor" class="form-control">
+            <option value="0" {% if form_values.debtor|string == '0' %}selected{% endif %}>Tidak</option>
+            <option value="1" {% if form_values.debtor|string == '1' %}selected{% endif %}>Ya</option>
+          </select>
+        </div>
+        <div>
+          <label class="form-label" for="scholarship_holder">Penerima Beasiswa?</label>
+          <select id="scholarship_holder" name="scholarship_holder" class="form-control">
+            <option value="0" {% if form_values.scholarship_holder|string == '0' %}selected{% endif %}>Tidak</option>
+            <option value="1" {% if form_values.scholarship_holder|string == '1' %}selected{% endif %}>Ya</option>
+          </select>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-solid theme-accent btn-submit">Analisis Risiko</button>
+    </form>
+  </section>
+
+  <div>
+    {% if result %}
+      {% set risk_mod = 'high' if result.final_conclusion == 'risiko_dropout_tinggi' else ('medium' if result.final_conclusion == 'risiko_dropout_sedang' else ('review' if result.final_conclusion == 'perlu_review_data' else 'low')) %}
+      <section class="app-card result-card is-{{ risk_mod }} mb-4">
+        <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+          <div>
+            <div class="small fg-2 mb-1">Hasil Analisis Risiko</div>
+            <div class="cf-score-big">{{ result.final_percent }}%</div>
+            <div class="small fg-2 mt-1">Nilai Certainty Factor: <strong>{{ result.final_cf }}</strong></div>
+          </div>
+          <span class="risk-pill risk-{{ risk_mod }}">
+            <span class="risk-pill-dot"></span>
+            {{ result.risk_label }}
+          </span>
+        </div>
+
+        <progress class="cf-progress is-{{ risk_mod }}" value="{{ result.final_percent }}" max="100"></progress>
+
+        <div class="mini-stats">
+          <div class="mini-stat">
+            <div class="mini-stat-label">Rasio Lulus SKS Sem 1</div>
+            <div class="mini-stat-value">{{ (result.facts.sks_pass_ratio_sem1 * 100)|round(1) }}%</div>
+          </div>
+          <div class="mini-stat">
+            <div class="mini-stat-label">Aturan Aktif</div>
+            <div class="mini-stat-value">{{ result.triggered_rules|length }} Rule</div>
+          </div>
+        </div>
+
+        <div class="section-label">Rekomendasi Intervensi</div>
+        <ul class="rec-list">
+          {% for rec in result.recommendations %}
+            <li class="rec-item">
+              <span class="rec-bullet" aria-hidden="true">&#8227;</span>
+              <span>{{ rec }}</span>
+            </li>
+          {% endfor %}
+        </ul>
+      </section>
+
+      <section class="app-card">
+        <div class="section-label">Explanation Trail (Jejak Aturan Aktif)</div>
+        {% if result.triggered_rules %}
+          <div>
+            {% for rule in result.triggered_rules %}
+              {% set r_mod = 'high' if rule.conclusion == 'risiko_dropout_tinggi' else ('medium' if rule.conclusion == 'risiko_dropout_sedang' else ('review' if rule.conclusion == 'perlu_review_data' else 'low')) %}
+              <div class="trace-item">
+                <div>
+                  <div class="d-flex align-items-center gap-2 mb-1">
+                    <span class="rule-id-chip">{{ rule.rule_id }}</span>
+                    <span class="risk-pill risk-{{ r_mod }}" style="padding: 0.14rem 0.55rem; font-size: 0.72rem;">{{ rule.conclusion }}</span>
+                  </div>
+                  <div class="small fg-2">{{ rule.description }}</div>
+                </div>
+                <span class="cond-chip" style="white-space: nowrap;">CF {{ rule.cf_applied }}</span>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="fg-2 mb-0 small">Tidak ada aturan risiko yang terpicu.</p>
+        {% endif %}
+      </section>
+    {% else %}
+      <section class="app-card empty-state">
+        <div class="empty-icon" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 11l3 3L22 4"/>
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+          </svg>
+        </div>
+        <h2 class="h5 fw-bold mb-2">Siap Menganalisis</h2>
+        <p class="fg-2 small mb-0" style="max-width: 340px; margin: 0 auto;">
+          Lengkapi data mahasiswa di formulir sebelah kiri lalu klik <strong>Analisis Risiko</strong> untuk melihat skor Certainty Factor, rekomendasi, dan jejak aturan.
+        </p>
+      </section>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

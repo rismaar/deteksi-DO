@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-end gap-2 flex-wrap">
+  <div>
+    <h1 class="page-title">Basis Aturan</h1>
+    <p class="page-subtitle">Daftar aturan inferensi yang digunakan oleh mesin forward chaining dan Certainty Factor.</p>
+  </div>
+  <span class="rule-id-chip" style="font-size: 0.82rem; padding: 0.35rem 0.75rem;">{{ rules|length }} Aturan Aktif</span>
+</div>
+
+<section class="app-card p-0" style="overflow: hidden;">
+  <div class="table-responsive">
+    <table class="app-table">
+      <thead>
+        <tr>
+          <th>ID Rules</th>
+          <th>Kondisi (IF)</th>
+          <th>Kesimpulan (THEN)</th>
+          <th style="text-align: center;">Certainty Factor</th>
+          <th>Rekomendasi</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in rules %}
+          {% set r_mod = 'high' if r.conclusion == 'risiko_dropout_tinggi' else ('medium' if r.conclusion == 'risiko_dropout_sedang' else ('review' if r.conclusion == 'perlu_review_data' else 'low')) %}
+          <tr>
+            <td><span class="rule-id-chip">{{ r.rule_id }}</span></td>
+            <td>
+              {% for c in r.conditions %}
+                <span class="cond-chip">{{ c.fact }} {{ c.op }} {{ c.value }}</span>{% if not loop.last %}<br>{% endif %}
+              {% endfor %}
+            </td>
+            <td>
+              <span class="risk-pill risk-{{ r_mod }}" style="padding: 0.2rem 0.65rem; font-size: 0.76rem;">
+                <span class="risk-pill-dot"></span>
+                {{ r.conclusion }}
+              </span>
+            </td>
+            <td style="text-align: center; font-weight: 700;">{{ r.cf_rule }}</td>
+            <td class="small" style="color: #334155; min-width: 220px;">{{ r.recommendation }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
