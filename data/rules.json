@@ -3,52 +3,92 @@
     "rule_id": "R01",
     "description": "Terdaftar SKS di semester 1 namun tidak mengikuti ujian sama sekali",
     "conditions": [
-      { "fact": "sks_enrolled_sem1", "op": ">", "value": 0 },
-      { "fact": "evaluations_sem1", "op": "==", "value": 0 }
+      {
+        "fact": "sks_enrolled_sem1",
+        "op": ">",
+        "value": 0
+      },
+      {
+        "fact": "evaluations_sem1",
+        "op": "==",
+        "value": 0
+      }
     ],
     "conclusion": "risiko_dropout_tinggi",
-    "cf_rule": 0.95,
+    "cf_rule": 0.99,
     "recommendation": "Hubungi mahasiswa segera untuk memastikan status keaktifan studi dan jadwalkan konseling darurat bersama dosen pembimbing akademik"
   },
   {
     "rule_id": "R02",
     "description": "Tunggakan UKT disertai rasio kelulusan SKS semester 1 rendah (< 70%)",
     "conditions": [
-      { "fact": "tuition_up_to_date", "op": "==", "value": false },
-      { "fact": "sks_pass_ratio_sem1", "op": "<", "value": 0.7 }
+      {
+        "fact": "tuition_up_to_date",
+        "op": "==",
+        "value": false
+      },
+      {
+        "fact": "sks_pass_ratio_sem1",
+        "op": "<",
+        "value": 0.7
+      }
     ],
     "conclusion": "risiko_dropout_tinggi",
-    "cf_rule": 0.90,
+    "cf_rule": 0.98,
     "recommendation": "Arahkan mahasiswa ke bagian keuangan untuk opsi cicilan atau bantuan UKT dan pantau rencana studi semester depan"
   },
   {
     "rule_id": "R03",
     "description": "Usia masuk kuliah >= 25 tahun disertai tunggakan UKT",
     "conditions": [
-      { "fact": "age_at_enrollment", "op": ">=", "value": 25 },
-      { "fact": "tuition_up_to_date", "op": "==", "value": false }
+      {
+        "fact": "age_at_enrollment",
+        "op": ">=",
+        "value": 25
+      },
+      {
+        "fact": "tuition_up_to_date",
+        "op": "==",
+        "value": false
+      }
     ],
     "conclusion": "risiko_dropout_tinggi",
-    "cf_rule": 0.85,
+    "cf_rule": 0.97,
     "recommendation": "Tawarkan fleksibilitas jadwal konsultasi akademik serta koordinasikan keringanan biaya kuliah bagi mahasiswa yang bekerja"
   },
   {
     "rule_id": "R04",
     "description": "Rasio kelulusan SKS semester 1 sangat rendah (< 50%)",
     "conditions": [
-      { "fact": "sks_enrolled_sem1", "op": ">", "value": 0 },
-      { "fact": "sks_pass_ratio_sem1", "op": "<", "value": 0.5 }
+      {
+        "fact": "sks_enrolled_sem1",
+        "op": ">",
+        "value": 0
+      },
+      {
+        "fact": "sks_pass_ratio_sem1",
+        "op": "<",
+        "value": 0.5
+      }
     ],
     "conclusion": "risiko_dropout_tinggi",
-    "cf_rule": 0.85,
+    "cf_rule": 0.98,
     "recommendation": "Jadwalkan konseling intensif bersama dosen pembimbing akademik dan susun Kartu Rencana Studi (KRS) minggu ini"
   },
   {
     "rule_id": "R05",
     "description": "Memiliki tunggakan UKT meskipun rasio kelulusan SKS semester 1 masih baik (>= 70%)",
     "conditions": [
-      { "fact": "tuition_up_to_date", "op": "==", "value": false },
-      { "fact": "sks_pass_ratio_sem1", "op": ">=", "value": 0.7 }
+      {
+        "fact": "tuition_up_to_date",
+        "op": "==",
+        "value": false
+      },
+      {
+        "fact": "sks_pass_ratio_sem1",
+        "op": ">=",
+        "value": 0.7
+      }
     ],
     "conclusion": "risiko_dropout_sedang",
     "cf_rule": 0.65,
@@ -58,20 +98,40 @@
     "rule_id": "R06",
     "description": "Berstatus debitur dan tidak memiliki beasiswa",
     "conditions": [
-      { "fact": "debtor", "op": "==", "value": true },
-      { "fact": "scholarship_holder", "op": "==", "value": false }
+      {
+        "fact": "debtor",
+        "op": "==",
+        "value": true
+      },
+      {
+        "fact": "scholarship_holder",
+        "op": "==",
+        "value": false
+      }
     ],
     "conclusion": "risiko_dropout_sedang",
-    "cf_rule": 0.60,
+    "cf_rule": 0.73,
     "recommendation": "Berikan informasi program bantuan biaya pendidikan atau beasiswa internal kampus"
   },
   {
     "rule_id": "R07",
     "description": "Rasio kelulusan SKS semester 1 berada di zona waspada (50% - 79%)",
     "conditions": [
-      { "fact": "sks_enrolled_sem1", "op": ">", "value": 0 },
-      { "fact": "sks_pass_ratio_sem1", "op": ">=", "value": 0.5 },
-      { "fact": "sks_pass_ratio_sem1", "op": "<", "value": 0.8 }
+      {
+        "fact": "sks_enrolled_sem1",
+        "op": ">",
+        "value": 0
+      },
+      {
+        "fact": "sks_pass_ratio_sem1",
+        "op": ">=",
+        "value": 0.5
+      },
+      {
+        "fact": "sks_pass_ratio_sem1",
+        "op": "<",
+        "value": 0.8
+      }
     ],
     "conclusion": "risiko_dropout_sedang",
     "cf_rule": 0.55,
@@ -81,24 +141,48 @@
     "rule_id": "R08",
     "description": "Performa akademik baik (rasio lulus SKS >= 80%, IPK >= 2.75) dan pembayaran UKT lancar",
     "conditions": [
-      { "fact": "sks_enrolled_sem1", "op": ">", "value": 0 },
-      { "fact": "sks_pass_ratio_sem1", "op": ">=", "value": 0.8 },
-      { "fact": "gpa_sem1", "op": ">=", "value": 2.75 },
-      { "fact": "tuition_up_to_date", "op": "==", "value": true }
+      {
+        "fact": "sks_enrolled_sem1",
+        "op": ">",
+        "value": 0
+      },
+      {
+        "fact": "sks_pass_ratio_sem1",
+        "op": ">=",
+        "value": 0.8
+      },
+      {
+        "fact": "gpa_sem1",
+        "op": ">=",
+        "value": 2.75
+      },
+      {
+        "fact": "tuition_up_to_date",
+        "op": "==",
+        "value": true
+      }
     ],
     "conclusion": "risiko_dropout_rendah",
-    "cf_rule": 0.85,
+    "cf_rule": 0.83,
     "recommendation": "Pertahankan performa akademik; arahkan ke kegiatan pengembangan diri atau asisten praktikum"
   },
   {
     "rule_id": "R09",
     "description": "Tidak memiliki SKS terdaftar di semester 1 dan pembayaran UKT lancar (perlu verifikasi manual)",
     "conditions": [
-      { "fact": "sks_enrolled_sem1", "op": "==", "value": 0 },
-      { "fact": "tuition_up_to_date", "op": "==", "value": true }
+      {
+        "fact": "sks_enrolled_sem1",
+        "op": "==",
+        "value": 0
+      },
+      {
+        "fact": "tuition_up_to_date",
+        "op": "==",
+        "value": true
+      }
     ],
     "conclusion": "perlu_review_data",
-    "cf_rule": 0.50,
+    "cf_rule": 0.5,
     "recommendation": "Periksa status akademik mahasiswa secara manual (Pembayarab, cuti, atau data belum lengkap)"
   }
 ]

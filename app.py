@@ -72,7 +72,6 @@ def batch_page():
                 elif df.empty:
                     error_msg = f"File CSV ({uploaded_filename}) kosong (tidak memiliki baris data)."
                 else:
-                    df = df.head(500).copy()
                     rules = load_rules()
                     preds, cf_list, labels = [], [], []
                     for _, row in df.iterrows():
